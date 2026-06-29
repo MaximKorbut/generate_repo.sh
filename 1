@@ -1,0 +1,117 @@
+#!/bin/bash
+
+rm -rf fake_project
+mkdir -p fake_project
+cd fake_project
+
+git init
+
+# -------------------------
+# 1. README
+# -------------------------
+echo "# Fullstack Demo Project" > README.md
+git add README.md
+git commit -m "init: add README"
+
+# -------------------------
+# 2. .gitignore
+# -------------------------
+echo "node_modules/\n__pycache__/" > .gitignore
+git add .gitignore
+git commit -m "chore: add gitignore"
+
+# -------------------------
+# BACKEND (Python FastAPI)
+# -------------------------
+mkdir -p backend
+
+cat <<EOF > backend/main.py
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def read_root():
+    return {"status": "ok"}
+EOF
+
+git add backend/main.py
+git commit -m "feat: create FastAPI server"
+
+# -------------------------
+# expand backend step by step (10 commits)
+# -------------------------
+for i in {1..10}
+do
+  echo "# update backend step $i" >> backend/main.py
+  git add backend/main.py
+  git commit -m "backend: iterative improvement $i"
+done
+
+# -------------------------
+# FRONTEND (JavaScript)
+# -------------------------
+mkdir -p frontend
+
+cat <<EOF > frontend/app.js
+console.log("Frontend started");
+EOF
+
+git add frontend/app.js
+git commit -m "feat: init frontend"
+
+# 10 JS commits
+for i in {1..10}
+do
+  echo "console.log('update $i');" >> frontend/app.js
+  git add frontend/app.js
+  git commit -m "frontend: UI iteration $i"
+done
+
+# -------------------------
+# SHARED MODULES
+# -------------------------
+mkdir -p shared
+
+cat <<EOF > shared/config.json
+{
+  "app": "demo",
+  "version": "0.1"
+}
+EOF
+
+git add shared/config.json
+git commit -m "feat: add shared config"
+
+# 10 shared updates
+for i in {1..10}
+do
+  echo "update_$i=true" >> shared/config.json
+  git add shared/config.json
+  git commit -m "shared: config update $i"
+done
+
+# -------------------------
+# FINAL TOUCHES
+# -------------------------
+echo "export default { ready: true }" > frontend/status.js
+git add frontend/status.js
+git commit -m "feat: add frontend status module"
+
+echo "def health(): return 'ok'" >> backend/main.py
+git add backend/main.py
+git commit -m "feat: add health check"
+
+echo "docs: project completed" >> README.md
+git add README.md
+git commit -m "docs: finalize README"
+
+echo "cleanup done" >> README.md
+git add README.md
+git commit -m "chore: cleanup docs"
+
+echo "release v1.0" >> README.md
+git add README.md
+git commit -m "release: v1.0"
+
+echo "DONE"
